@@ -379,6 +379,7 @@ textarea.in{min-height:80px;resize:vertical}
 .vsig{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.vsig img{max-width:200px;max-height:70px;background:#fffdf9;border-radius:10px}.vsig small{font-size:12px}
 .whoami{display:flex;gap:14px;justify-content:center}.whoami button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(6px);min-width:120px}.whoami button.on{background:rgba(255,255,255,.3);border-color:var(--p1)}.whoami span{width:84px;height:84px;border-radius:50%;overflow:hidden;display:block}.whoami b{font-size:17px}
 .codef{margin:14px 0 0;text-align:left}.codef span{color:#fff}
+.syncn{display:flex;align-items:center;justify-content:center;gap:6px}.sdot{width:8px;height:8px;border-radius:50%;background:#e0a040;flex:none}.sdot.on{background:#4f9a68}
 .starpick{display:flex;gap:6px}.starpick button{font-size:30px;color:#e3d7d0;line-height:1;width:44px;height:44px}.starpick button.on{color:var(--gold)}
 .mchip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px}
 .mchip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
@@ -588,7 +589,7 @@ const TILES={plan:[[ESRI('World_Street_Map')],'© Esri, HERE, Garmin, © OpenStr
 
 /* ---------- navigation ---------- */
 let route=location.hash.length>1?decodeURIComponent(location.hash.slice(1)):S.onb?'home':'welcome',hist=[];
-const ui={swho:ROLE,qwho:'m',rwho:'m',guide:false,arch:false,qtab:'afaire',selp:null,mapf:'all',sel:null,ptab:'profil',dtab:'skins',dgrp:'all',rtab:'paliers',draft:null,photo:null,confirm:false,tiles:'plan',lay:false,pos:null,mc:null,res:[],try:null,zoom:false,newPhoto:null};
+const ui={sync:false,swho:ROLE,qwho:'m',rwho:'m',guide:false,arch:false,qtab:'afaire',selp:null,mapf:'all',sel:null,ptab:'profil',dtab:'skins',dgrp:'all',rtab:'paliers',draft:null,photo:null,confirm:false,tiles:'plan',lay:false,pos:null,mc:null,res:[],try:null,zoom:false,newPhoto:null};
 const go=(r,push=true)=>{if(push&&r!==route)hist.push(route);route=r;render(true)};
 const back=()=>{route=hist.pop()||'home';render(true)};
 const tabOf=r=>({profile:S.solo?'profile':'crew',editprofile:S.solo?'profile':'crew',perso:S.solo?'profile':'crew',home:'home',quests:'quests',map:'map',prog:'prog',crew:'crew',dressing:'home',rewards:'home',create:'home',perso:'crew',profile:'crew',editprofile:'crew'}[r.split(':')[0]]||'quests');
@@ -636,7 +637,7 @@ V.home=()=>{const p=me(),act=MY().filter(q=>['en_cours','proposee'].includes(q.s
  <div class="pad" style="position:relative;margin-top:-40px;z-index:2"><div class="grid4" style="margin-bottom:14px">${[['check','Quêtes','quests'],['map','Carte','map'],['hanger','Dressing','dressing'],['gift','Récompenses','rewards']].map(([i,l,r])=>`<button class="card sc" data-go="${r}">${r==='rewards'&&cl?'<em></em>':''}${ic(i,26,1.5)}${l}</button>`).join('')}</div>
  <button class="card next" data-a="paliers"><span class="pvw">${cl?`<span style="color:var(--gold)">${ic('gift',24)}</span>`:nt?tierPrev(nt):ic('crown',24)}</span><span style="flex:1;min-width:0"><b style="display:block">${cl?`${cl} récompense${cl>1?'s':''} à récupérer !`:nt?'Prochain palier : '+esc(tierLabel(nt)):'Tous les paliers sont débloqués'}</b>${nt?`<span class="xpb" style="display:block"><i style="width:${p.pts/nt.pts*100}%"></i></span><small class="muted">${fmt(p.pts)} / ${fmt(nt.pts)} pts</small>`:''}</span>${ic('chev',20)}</button>
  ${toSign().length?`<div class="card tosign"><b>${ic('edit',18,2)}À signer (${toSign().length})</b><div class="ql">${toSign().map(qItem).join('')}</div></div>`:''}<div class="card" style="padding:14px 12px 12px;margin-bottom:16px"><button class="sec" style="width:100%;padding:0 4px" data-go="quests"><span>Mes quêtes (${act.length})</span>${ic('chev',20)}</button><div class="ql">${act.slice(0,5).map(qItem).join('')||'<div class="empty">Rien à faire. Crée ta prochaine quête !</div>'}</div></div>
- ${ADM()?lilCard():''}<button class="btn" data-a="newq">${ic('plus',22,2.2)}${ADM()?'Créer une quête':'Envoyer une quête à Mélodie'}</button><p class="note">${ADM()?'Côté admin':'Côté Lilian'} · prototype, données dans ce navigateur.</p></div>`};
+ ${ADM()?lilCard():''}<button class="btn" data-a="newq">${ic('plus',22,2.2)}${ADM()?'Créer une quête':'Envoyer une quête à Mélodie'}</button><p class="note syncn">${FIREBASE&&!AS?`<span class="sdot ${ui.sync?'on':''}"></span>${ui.sync?'Synchronisé':'Connexion à la synchro…'} · ${esc(me().name)} · code ${esc(CODE||'aucun')}`:(ADM()?'Côté admin':'Côté Lilian')}</p></div>`};
 function lilCard(){const x=PL('l'),Lq=S.quests.filter(q=>forMe(q,'l')),run=Lq.filter(q=>q.status!=='terminee'),dn=Lq.filter(q=>q.status==='terminee');
  return `<div class="card lil"><div class="lilh"><span class="avs"><span style="width:46px;height:46px">${face(x,46)}</span></span><span style="flex:1;min-width:0"><small class="muted">Côté Lilian</small><b style="display:block;font-size:16px">${esc(x.name)} · Niv. ${x.lvl}</b></span><b style="color:var(--gold);white-space:nowrap">${fmt(x.pts)} pts</b></div>
  <div class="lils"><span><b>${run.length}</b>en cours</span><span><b>${dn.length}</b>réussies</span><span><b>${fmt(x.coins)}</b>$</span></div>
@@ -999,12 +1000,12 @@ function applyRemote(n){n.me=ROLE;if(JSON.stringify(n)===JSON.stringify(S))retur
   if(document.querySelector('.reveal')||['create','win','setup'].includes(route.split(':')[0])||document.activeElement?.matches('input,textarea'))return;render()}
 if(FIREBASE&&CODE&&!NEEDSETUP){const ld=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
   ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')).then(()=>{
-   firebase.initializeApp(FIREBASE);const ref=firebase.database().ref('apps/'+safeK(CODE));
+   firebase.initializeApp(FIREBASE);firebase.database().ref('.info/connected').on('value',c=>{const was=ui.sync;ui.sync=!!c.val();if(was!==ui.sync&&route.split(':')[0]==='home'&&!document.querySelector('.reveal'))render()});const ref=firebase.database().ref('apps/'+safeK(CODE));
    ref.on('value',sn=>{const v=sn.val();if(!v){DB=ref;lastFlat={};syncUp();return}const n=unflat(v);lastFlat=flat(n);DB=ref;try{localStorage.setItem(KEY,JSON.stringify(n))}catch(_){}applyRemote(n)},()=>toast('Synchro refusée : vérifie les règles Firebase'));
   }).catch(()=>toast('Hors ligne : les changements seront envoyés plus tard'))}
 if(route==='create')ui.draft={to:ROLE==='m'?'l':'m',pts:null,pl:'maison',title:'',desc:'',cat:'exterieur',diff:2,place:'',due:"Aujourd'hui",real:'',home:0,qs:''};
 render(true);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){let rl=false;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),60000)}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||document.querySelector('.reveal')||route.startsWith('create'))return;rl=true;location.reload()})}
 }
 </script>
 </body>
