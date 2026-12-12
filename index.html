@@ -528,7 +528,7 @@ function scene(q){
 /* ---------- données (exemple) ---------- */
 const KEY='odyssee-melo-v12';
 /* ---------- synchro Firebase : colle ici la config de ton projet (console Firebase > Paramètres du projet > Tes applis > Config) ---------- */
-const FIREBASE=null;
+const FIREBASE={apiKey:"AIzaSyBYx8YViPzBouYA99GbGEXK2RcGKawIfKw",authDomain:"odysee-de-melo.firebaseapp.com",databaseURL:"https://odysee-de-melo-default-rtdb.europe-west1.firebasedatabase.app",projectId:"odysee-de-melo",storageBucket:"odysee-de-melo.firebasestorage.app",messagingSenderId:"909443003680",appId:"1:909443003680:web:b3f070fdba1a8c9ec71345"};
 const QS=new URLSearchParams(location.search),AS=QS.get('as');
 const ROLE0=AS==='lilian'?'l':AS==='admin'?'m':(localStorage.getItem('odyssee-role')||''),ROLE=ROLE0||'m';
 const CODE=(localStorage.getItem('odyssee-code')||'').trim();
