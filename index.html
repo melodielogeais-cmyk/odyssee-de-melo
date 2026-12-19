@@ -932,10 +932,15 @@ function showPass(id){const x=S.tickets.find(t=>t.id==id);if(!x)return;const [e,
   $('#view').parentElement.appendChild(d);
   d.addEventListener('click',ev=>{const k=ev.target.closest('[data-rv]')?.dataset.rv;if(!k)return;d.classList.add('out');setTimeout(()=>d.remove(),300);if(k==='see'){ui.rtab='tickets';hist=[];go('rewards',false)}})}
 /* ---------- rendu ---------- */
+let FK={},FKR='';
 function render(top){
   killMaps();
   const [r,arg]=route.split(':'),v=$('#view'),y=v.scrollTop;
+  if(FKR!==route){FK={};FKR=route}
+  const fks=el=>el.form&&el.form.id&&!el.form.dataset.sent&&el.name&&!['hidden','file','submit','button','radio'].includes(el.type);
+  v.querySelectorAll('form [name]').forEach(el=>{if(fks(el))FK[el.form.id+'|'+el.name]=el.type==='checkbox'?{v:el.checked,d:el.defaultChecked}:{v:el.value,d:el.tagName==='SELECT'?null:el.defaultValue}});
   v.innerHTML=(V[r]||V.home)(arg);v.classList.toggle('full',noTabs.includes(r));v.classList.toggle('mapv',r==='map');$('.sb').style.color=['home','welcome'].includes(r)?'#fff':'var(--ink)';
+  v.querySelectorAll('form [name]').forEach(el=>{const k=el.form&&el.form.id+'|'+el.name;if(!k||!(k in FK)||!fks(el))return;const s=FK[k];if(el.type==='checkbox'){if(el.defaultChecked===s.d)el.checked=s.v}else if(el.tagName==='SELECT'||el.defaultValue===s.d)el.value=s.v});
   v.scrollTop=top?0:y;
   document.querySelectorAll('.phone>.psh').forEach(x=>x.remove());v.querySelectorAll('.psh').forEach(s=>v.parentElement.appendChild(s));
   const t=tabOf(route);
@@ -1015,7 +1020,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.closest('#fq')&&e.target.name)ui.draft[e.target.name]=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='qs'){e.preventDefault();$('[data-a="search"]').click()}});
-document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);e.target.dataset.sent='1';setTimeout(()=>{if(e.target.isConnected)delete e.target.dataset.sent},0);Object.keys(FK).forEach(k=>{if(k.startsWith(e.target.id+'|'))delete FK[k]});
   if(e.target.id==='fsign'){S.players.m.name=f.get('a').trim()||'Moi';if(ui.newPhoto)S.players.m.photo=ui.newPhoto;ui.newPhoto=null;save();go('perso')}
   if(e.target.id==='fq'){const d=ui.draft,x=Math.min(5000,Math.max(10,+f.get('pts')||REW[d.diff][0])),c=0;if(!d.pl&&!d.lat){toast('Choisis un lieu sur la carte ou via la recherche');return}
     S.quests.unshift({id:uid(),title:d.title.trim(),desc:d.desc.trim(),cat:d.cat,diff:d.diff,xp:x,coins:c,real:f.get('real')||'',due:d.due==='Sans date'?'':d.due,place:d.place.trim()||(d.pl?PLc(d.pl).n:''),pl:d.pl||null,addr:d.pl?'':(d.addr||''),home:0,lat:d.pl?null:d.lat,lng:d.pl?null:d.lng,from:S.me,to:d.to||null,status:'proposee'});{const nq=S.quests[0],me0=PL(S.me).name,tgt=nq.to==='both'?(S.me==='m'?'l':'m'):nq.to;if(tgt&&tgt!==S.me)mailTo(tgt,(nq.to==='both'?'🤝 '+me0+' partage une quête avec toi':'⚔️ '+me0+' t’a envoyé une quête')+' : '+nq.title,`${me0} ${nq.to==='both'?'a créé une quête à faire ensemble':'t’a envoyé une nouvelle quête'} dans L’Odyssée de Mélo :\n\n« ${nq.title} »${nq.desc?'\n'+nq.desc:''}\n\nRécompense : +${nq.xp} XP (+${nq.xp+(nq.coins||0)} pts)${nq.real?' + '+nq.real:''}`)}
