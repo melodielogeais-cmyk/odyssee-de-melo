@@ -260,7 +260,7 @@ img.ghost{filter:brightness(0)!important;opacity:.18}
 .ach{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-align:center;font-weight:600}.ach.off{color:var(--mut)}
 .ppick{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 16px;cursor:pointer}.ppick input{position:absolute;opacity:0;width:1px;height:1px}
 .lbm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
-/* révélation d'un passe-droit */
+/* révélation d'un pass */
 .reveal{position:absolute;inset:0;z-index:3000;display:grid;place-items:center;background:rgba(42,29,38,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fadein .3s;overflow:hidden}
 .reveal.out{animation:fadeout .3s forwards}@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
 .rv-in{position:relative;width:86%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -290,7 +290,7 @@ img.ghost{filter:brightness(0)!important;opacity:.18}
 .pdsig{flex:none;width:70px;height:28px;object-fit:contain;filter:none;opacity:.9}
 .sugs{display:flex;flex-wrap:wrap;gap:6px}.sugs .chip{min-height:34px;padding:6px 11px;font-size:13px}
 .rv-skin{position:relative;height:340px;display:flex;justify-content:center;animation:rvin .9s cubic-bezier(.2,1.4,.35,1) both}.rv-skin img{height:100%;filter:drop-shadow(0 0 30px rgba(255,220,150,.6)) drop-shadow(0 16px 20px rgba(0,0,0,.4))}
-/* passe-droits */
+/* pass */
 .pd{position:relative;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-radius:20px;overflow:hidden;color:#fff;
  background:linear-gradient(135deg,hsl(var(--h) 62% 62%),hsl(calc(var(--h) + 40) 70% 52%));box-shadow:0 10px 24px hsl(var(--h) 50% 40% / .3);animation:pdin .55s cubic-bezier(.2,1.3,.4,1) both}
 .pd:before,.pd:after{content:"";position:absolute;right:92px;width:20px;height:20px;border-radius:50%;background:var(--bg)}.pd:before{top:-10px}.pd:after{bottom:-10px}
@@ -412,6 +412,7 @@ textarea.in{min-height:80px;resize:vertical}
 .pst2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.pst2 button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px;border-radius:16px;background:#fff;border:1px solid var(--line)}.pst2 em{font-style:normal;font-size:18px}.pst2 b{font-size:18px}.pst2 small{font-size:10.5px;color:var(--mut);line-height:1.15;text-align:center}
 .pact{display:flex;flex-direction:column;gap:8px;margin-top:16px}.pact .btn{gap:8px}.pact .btn img{border-radius:50%}
 .shph.need{border-color:#e2475a;background:#fff3f4}
+.pdg{display:block;font-size:11.5px;opacity:.9;font-weight:700;margin-top:2px}
 </style>
 </head>
 <body>
@@ -631,7 +632,8 @@ function award(q){whoTo(q).forEach(k=>gain(k,q.xp,q.coins));if(q.real)whoTo(q).f
 const todo=()=>toSign().length+MY().filter(q=>q.status==='proposee'&&/aujourd/i.test(q.due)).length+claimable(me());
 const mineActive=q=>(q.to===S.me&&['proposee','en_cours'].includes(q.status))||(isOpen(q)&&q.from!==S.me);
 
-const tkLook=x=>{const r=S.rewards.find(r=>r.t===x.t);const e=x.img?`<img class="tkimg" src="${x.img}" alt="">`:x.e||r?.e||(/vaisselle/i.test(x.t)?'🍽️':/joker|corvée/i.test(x.t)?'🃏':/croissant/i.test(x.t)?'🥐':/musique/i.test(x.t)?'🎵':/resto/i.test(x.t)?'🍝':'🎟️');let h=0;for(const c of x.t)h=(h*31+c.charCodeAt(0))%360;return [e,h]};
+const giver=x=>PL(x.owner==='m'?'l':'m')?.name||'';
+const tkLook=x=>{const r=S.rewards.find(r=>r.t===x.t),im=x.img||autoPh({t:x.t});const e=im?`<img class="tkimg" src="${im}" alt="">`:x.e||r?.e||(/vaisselle/i.test(x.t)?'🍽️':/joker|corvée/i.test(x.t)?'🃏':/croissant/i.test(x.t)?'🥐':/musique/i.test(x.t)?'🎵':/resto/i.test(x.t)?'🍝':'🎟️');let h=0;for(const c of x.t)h=(h*31+c.charCodeAt(0))%360;return [e,h]};
 function qItem(q){
   const c=CAT[q.cat],dn=q.status==='terminee',L=q.pl&&PLc(q.pl);
   const wt=q.status==='a_valider',vm=wt&&valBy(q)===S.me;
@@ -739,7 +741,7 @@ V.dressing=()=>{const p=me(),t=ui.dtab='decors';let grid='',bar='';
  return `${hd('Fond d’écran',true,`<span class="pill" style="font-size:15px;padding:5px 12px">${fmt(avail(p))} <small style="color:var(--gold);font-weight:800">pts</small></span>`)}
  <div class="dstage">${t==='decors'?`<div style="position:absolute;inset:0">${sky(p.decor)}</div>`:stage(pv,420)}</div>
  <p class="muted" style="margin:6px 16px 10px;font-size:13.5px">Choisis l’image en haut de ton accueil. Certaines se débloquent avec tes points.</p>${grid}${bar}<div style="height:16px"></div>`};
-V.rewards=()=>{const t=ui.rtab;let p=me(),b;
+V.rewards=()=>{if(ui.rtab==='paliers'&&!TRS(wOf(me())).length)ui.rtab='tickets';const t=ui.rtab;let p=me(),b;
  if(t==='paliers'){const who=ADM()?ui.rwho:S.me,own=who===S.me;p=PL(who);const nt=nextTier(p),prev=[...TRS(who)].reverse().find(x=>p.pts>=x.pts)?.pts||0;
   b=`${ADM()?`<div class="who" style="margin:0 0 4px">${[['m','Mes paliers'],['l','Paliers de Lilian']].map(([k,l])=>`<button class="${who===k?'on':''}" data-a="rwho" data-v="${k}">${face(PL(k),26)}${l}</button>`).join('')}</div>`:''}<div class="card pts"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small class="muted">${own?'Tes points':'Points de Lilian'}</small><br><b class="n">${fmt(p.pts)}</b></div>${nt?`<small class="muted" style="text-align:right">Prochain palier<br><b style="color:var(--ink)">${fmt(nt.pts)} pts</b></small>`:''}</div>${nt?`<div class="xpb" style="height:9px;margin-top:12px"><i style="width:${(p.pts-prev)/(nt.pts-prev)*100}%"></i></div><small class="muted">Encore ${fmt(nt.pts-p.pts)} pts. Chaque XP gagnée en quête compte.</small>`:''}</div>
   <div class="track">${TRS(who).map(x=>{const got=p.claimed.includes(x.id),can=!got&&p.pts>=x.pts,cls=got?'got':can?'can':'lock';return `<div class="tier ${cls}"><span class="node">${got?ic('ok',22,3):can?ic('gift',22):fmt(x.pts)}</span><div class="body"><span class="pvw">${tierPrev(x,p.model)}</span><span style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(tierLabel(x))}</b><small>${got?'Récupéré':can?'Débloqué !':fmt(x.pts)+' pts · encore '+fmt(x.pts-p.pts)}</small></span>${can&&own?`<button class="chip on" data-a="claim" data-v="${x.id}">Récupérer</button>`:got?'':ic('lock',18)}${x.type==='ticket'&&!got?`<button class="rdel" style="${ADM()?'':'display:none'}" data-a="deltier" data-v="${x.id}" aria-label="Supprimer">${ic('x',15)}</button>`:''}</div></div>`}).join('')}</div>
@@ -751,7 +753,7 @@ V.rewards=()=>{const t=ui.rtab;let p=me(),b;
  else if(t==='tickets')b=passList();
  else b=shopView(ui.swho);
 
- return `${hd('Récompenses')}<div class="seg">${[['paliers','Paliers'],['cat',S.solo?'Boutique':'Catalogue'],['tickets',S.solo?'À profiter':'Tickets']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="rtab" data-v="${k}">${l}${k==='paliers'&&claimable(p)?' •':''}</button>`).join('')}</div><div class="pad ql" style="gap:10px">${b}</div><div style="height:16px"></div>`};
+ return `${hd('Récompenses')}<div class="seg">${[...(TRS(wOf(me())).length?[['paliers','Paliers']]:[]),['cat',S.solo?'Boutique':'Catalogue'],['tickets',S.solo?'À profiter':'Tickets']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="rtab" data-v="${k}">${l}${k==='paliers'&&claimable(p)?' •':''}</button>`).join('')}</div><div class="pad ql" style="gap:10px">${b}</div><div style="height:16px"></div>`};
 V.create=()=>{const d=ui.draft;if(d.pts==null)d.pts=REW[d.diff][0];
  return `${hd(d.to==='both'?'Quête partagée':'Quête pour '+esc(PL(d.to)?.name||''))}<form class="pad" id="fq"><div class="fld"><span>Pour qui ?</span><div class="who" style="margin:0">${[[S.me==='m'?'l':'m','Pour '+PL(S.me==='m'?'l':'m').name],['both','Partagée à deux']].map(([k,l])=>`<button type="button" class="${d.to===k?'on':''}" data-a="dto" data-v="${k}">${k==='both'?`<span class="two">${face(PL('m'),24)}${face(PL('l'),24)}</span>`:face(PL(k),26)}${l}</button>`).join('')}</div><small class="muted">On ne peut pas s’attribuer une quête à soi-même, mais on peut la partager : chacun gagne les points.</small></div>
  <label class="fld"><span>Titre</span><input class="in" name="title" value="${esc(d.title)}" required maxlength="40" placeholder="Ex. : Aller chercher le pain"></label><label class="fld"><span>Détails</span><textarea class="in" name="desc" maxlength="200" placeholder="Ce qu'il faut faire, précisément">${esc(d.desc)}</textarea></label>
@@ -774,7 +776,7 @@ V.crew=()=>`${hd('Ta crew',false)}<div class="pad"><div class="card" style="padd
 
 /* ---------- profils ---------- */
 function passList(){let b;const mine=S.tickets.filter(x=>x.owner===S.me),A_=mine.filter(x=>!x.used),Z=mine.filter(x=>x.used);
-  b=(A_.map((x,i)=>{const [e,h]=tkLook(x);return `<div class="pd" id="pd${x.id}" style="--h:${h};animation-delay:${i*.08}s"><span class="pdb"><span class="pdr"></span><span class="pde">${e}</span></span><span class="pdt"><small class="pdk">Passe-droit</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small></span><span class="pdsep"></span><button class="pdu" data-a="use" data-v="${x.id}">Utiliser</button><span class="pdstamp">Utilisé !</span></div>`}).join('')||'<div class="empty">Aucun passe-droit à profiter pour l’instant. Offre-t’en un dans « Mes envies » ou atteins un palier.</div>')
+  b=(A_.map((x,i)=>{const [e,h]=tkLook(x);return `<div class="pd" id="pd${x.id}" style="--h:${h};animation-delay:${i*.08}s"><span class="pdb"><span class="pdr"></span><span class="pde">${e}</span></span><span class="pdt"><small class="pdk">Pass</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small><small class="pdg">À réclamer auprès de ${esc(giver(x))}</small></span><span class="pdsep"></span><button class="pdu" data-a="use" data-v="${x.id}">Utiliser</button><span class="pdstamp">Utilisé !</span></div>`}).join('')||'<div class="empty">Aucun pass à profiter pour l’instant. Achètes-en un dans ta boutique avec tes points.</div>')
   +(Z.length?`<button class="arch-h" data-a="arch">${ic('clock',18)}Archives (${Z.length})<span style="margin-left:auto;transform:rotate(${ui.arch?90:0}deg);transition:.2s">${ic('chev',18)}</span></button>${ui.arch?`<div class="ql">${Z.slice().reverse().map(x=>{const [e]=tkLook(x);return `<div class="pdz"><span class="pde">${e}</span><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small>${x.usedAt?'Utilisé le '+new Date(x.usedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Utilisé'}</small></span>${x.sig?`<img class="pdsig" src="${x.sig}" alt="Signature">`:`<span class="pdzs">${ic('ok',14,3)}</span>`}</div>`}).join('')}</div>`:''}`:'');return b}
 function pickR(i){const r=ui.res[i];Object.assign(ui.draft,{lat:r.lat,lng:r.lng,place:ui.draft.place||r.n,addr:[r.n,r.sub].filter(Boolean).join(', ')});ui.res=[];toast('📍 Point posé sur la carte');render()}
 const SHOPPH=new Set(['film','popcorn','bain','surprise','petitdej','bar','massage','spa','resto','jeux','joker','livre','piercing','telephone','grasse','repas']);
@@ -883,8 +885,8 @@ function animWin(){const a=ui.anim,id=route.split(':')[1],q=Q(id);if(!q)return;c
     const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/dur);xpE.textContent=fmt(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(f);else{if(i<steps.length-1){bar.classList.add('flash');$('#lvup').classList.add('on');lvE.parentElement.classList.add('bump');setTimeout(()=>{bar.classList.remove('flash');run(i+1)},450)}else run(i+1)}};requestAnimationFrame(f)};
   run(0)}
 function showUse(id){const x=S.tickets.find(t=>t.id==id);if(!x||x.used)return;const [e,h]=tkLook(x);document.querySelector('.reveal')?.remove();
-  const d=document.createElement('div');d.className='reveal';d.innerHTML=`<div class="rv-in"><div class="rv-rays" style="--h:${h}"></div><small class="rv-k">Utiliser ce passe-droit</small>
-   <div class="rv-card" style="--h:${h};padding-bottom:20px"><span class="rv-badge" style="width:76px;height:76px"><span class="pdr" style="-webkit-mask:radial-gradient(circle,transparent 31px,#000 32px);mask:radial-gradient(circle,transparent 31px,#000 32px)"></span><span class="pde" style="width:62px;height:62px;font-size:32px">${e}</span></span><small class="pdk">Passe-droit</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small>
+  const d=document.createElement('div');d.className='reveal';d.innerHTML=`<div class="rv-in"><div class="rv-rays" style="--h:${h}"></div><small class="rv-k">Utiliser ce pass</small>
+   <div class="rv-card" style="--h:${h};padding-bottom:20px"><span class="rv-badge" style="width:76px;height:76px"><span class="pdr" style="-webkit-mask:radial-gradient(circle,transparent 31px,#000 32px);mask:radial-gradient(circle,transparent 31px,#000 32px)"></span><span class="pde" style="width:62px;height:62px;font-size:32px">${e}</span></span><small class="pdk">Pass</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small>
     <div class="sigbox"><canvas width="560" height="220"></canvas><span class="sigph">Signe ici</span><span class="sigline"></span><small class="signame">${esc(me().name)} · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></div><span class="pdstamp">Utilisé !</span></div>
    <div style="display:flex;gap:8px;width:100%"><button class="btn ghost sm" data-rv="clear" style="flex:1">Effacer</button><button class="btn sm" data-rv="sign" style="flex:2" disabled>${ic('edit',18)}Signer et utiliser</button></div><button class="btn ghost sm" data-rv="cancel">Pas maintenant</button></div>`;
   $('#view').parentElement.appendChild(d);
@@ -897,8 +899,8 @@ function showUse(id){const x=S.tickets.find(t=>t.id==id);if(!x||x.used)return;co
   d.addEventListener('click',ev=>{const k=ev.target.closest('[data-rv]')?.dataset.rv;if(!k)return;
    if(k==='clear'){cx.clearRect(0,0,cv.width,cv.height);ink=0;btn.disabled=true;ph.style.opacity=1;return}
    if(k==='cancel'){d.classList.add('out');setTimeout(()=>d.remove(),300);return}
-   if(k==='sign'&&!btn.disabled){btn.disabled=true;x.used=true;x.usedAt=Date.now();x.sig=cv.toDataURL('image/png');save();d.querySelector('.rv-card').classList.add('using');
-    setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();ui.arch=true;render();toast(S.solo?'Profite bien, tu l’as mérité !':'Ticket utilisé, la crew est prévenue !')},300)},1500)}})}
+   if(k==='sign'&&!btn.disabled){btn.disabled=true;x.used=true;x.usedAt=Date.now();x.sig=cv.toDataURL('image/png');save();{const o=x.owner==='m'?'l':'m';mailTo(o,'🎟️ '+PL(x.owner).name+' utilise son pass : '+x.t,`${PL(x.owner).name} vient d’utiliser son pass dans L’Odyssée de Mélo :\n\n« ${x.t} »\n\nC’est à toi de l’offrir 😉`)}d.querySelector('.rv-card').classList.add('using');
+    setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();ui.arch=true;render();toast(S.solo?'Profite bien ! '+giver(x)+' est prévenu·e.':'Ticket utilisé, la crew est prévenue !')},300)},1500)}})}
 function showValid(id){const q=Q(id);if(!q||q.status!=='a_valider')return;document.querySelector('.reveal')?.remove();const doer=PL(q.doneBy||q.to)?.name||'',h=28;
   const d=document.createElement('div');d.className='reveal';d.innerHTML=`<div class="rv-in"><div class="rv-rays" style="--h:${h}"></div><small class="rv-k">Certifier la quête</small>
    <div class="rv-card vcard" style="--h:${h};padding-bottom:20px"><span class="rv-badge" style="width:76px;height:76px"><span class="pde" style="width:62px;height:62px;font-size:30px;color:var(--gold)">${ic(qIcon(q),30,1.8)}</span></span><small class="pdk">Quête ${q.to==='both'?'partagée':'de '+esc(doer)}</small><b>${esc(q.title)}</b><small>+${fmt(q.xp)} pts${q.to==='both'?' chacun':' pour '+esc(doer)}${q.real?' · pass « '+esc(q.real)+' »':''}</small>
@@ -928,9 +930,9 @@ function showSkin(id){const sk=SKIN[id];if(!sk)return;document.querySelector('.r
   d.addEventListener('click',ev=>{const k=ev.target.closest('[data-rv]')?.dataset.rv;if(!k)return;d.classList.add('out');setTimeout(()=>d.remove(),300);if(k==='wear'){me().skin=id;save();ui.dtab='skins';go('dressing')}})}
 function showPass(id){const x=S.tickets.find(t=>t.id==id);if(!x)return;const [e,h]=tkLook(x);document.querySelector('.reveal')?.remove();
   const cf=Array.from({length:36},(_,i)=>`<i style="left:${(i*41)%100}%;background:hsl(${(h+i*25)%360} 75% 62%);animation-delay:${(i%9)*.07+.3}s;animation-duration:${1.8+(i%4)*.3}s;--r:${(i*53)%360}deg;--x:${((i*31)%90)-45}px"></i>`).join('');
-  const d=document.createElement('div');d.className='reveal';d.innerHTML=`<div class="confetti">${cf}</div><div class="rv-in"><div class="rv-rays" style="--h:${h}"></div><small class="rv-k">Nouveau passe-droit débloqué !</small>
-   <div class="rv-card" style="--h:${h}"><span class="rv-badge"><span class="pdr"></span><span class="pde">${e}</span></span><small class="pdk">Passe-droit</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small><span class="rv-perf"></span><span class="rv-for">Pour ${esc(me().name)}</span></div>
-   <button class="btn" data-rv="ok">Trop bien !</button><button class="btn ghost sm" data-rv="see">Voir mes passe-droits</button></div>`;
+  const d=document.createElement('div');d.className='reveal';d.innerHTML=`<div class="confetti">${cf}</div><div class="rv-in"><div class="rv-rays" style="--h:${h}"></div><small class="rv-k">Nouveau pass débloqué !</small>
+   <div class="rv-card" style="--h:${h}"><span class="rv-badge"><span class="pdr"></span><span class="pde">${e}</span></span><small class="pdk">Pass</small><b>${esc(x.t)}</b><small>${esc(x.src)}</small><span class="rv-perf"></span><span class="rv-for">Pour ${esc(me().name)} · à réclamer auprès de ${esc(giver(x))}</span></div>
+   <button class="btn" data-rv="ok">Trop bien !</button><button class="btn ghost sm" data-rv="see">Voir mes pass</button></div>`;
   $('#view').parentElement.appendChild(d);
   d.addEventListener('click',ev=>{const k=ev.target.closest('[data-rv]')?.dataset.rv;if(!k)return;d.classList.add('out');setTimeout(()=>d.remove(),300);if(k==='see'){ui.rtab='tickets';hist=[];go('rewards',false)}})}
 /* ---------- rendu ---------- */
@@ -972,7 +974,7 @@ document.addEventListener('click',e=>{
     switchu:()=>{localStorage.removeItem('odyssee-role');location.replace(location.pathname)},swho:()=>{ui.swho=v;ui.sf='all';ui.pview=null;render()},sfil:()=>{ui.sf=v;render()},nclear:()=>{NOTIFS=[];nsave();render()},nperm:()=>{if(!('Notification' in window))return;Notification.requestPermission().then(r=>{toast(r==='granted'?'Alertes activées 🔔':'Alertes refusées');render()})},pview:()=>{ui.pview=v;render()},pclose:()=>{ui.pview=null;render()},sem:()=>{ui.sem=v;render()},nosph:()=>{ui.sph=null;render()},cdel:()=>{ui.cdel=v;render()},ncdel:()=>{ui.cdel=null;render()},dels:()=>{ui.cdel=null;const it=S.shop.find(x=>x.id===v);if(!it||!canDel(it)){toast('Seule la personne qui a créé cet article peut le supprimer');render();return}S.shop.splice(S.shop.findIndex(x=>x.id===v),1);save();toast('Retiré de la boutique');render()},
     buys:()=>{const x=S.shop.find(y=>y.id===v);if(!x)return;ui.pview=null;const av=avail(p);if(av<x.c){toast(`Il te manque ${fmt(x.c-av)} pts`);return}p.spent=(p.spent||0)+x.c;
       if(x.type==='skin'){const id=p.model+'_'+x.k;if(!p.skins.includes(id))p.skins.push(id);save();render();setTimeout(()=>showSkin(id),150)}
-      else{const tk={id:uid(),t:x.t,e:x.e,img:x.img||null,owner:S.me,src:'Acheté en boutique ('+fmt(x.c)+' pts)',used:false};S.tickets.push(tk);save();render();setTimeout(()=>showPass(tk.id),150)}},
+      else{const tk={id:uid(),t:x.t,e:x.e,img:x.img||null,owner:S.me,src:fmt(x.c)+' pts · acheté le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),used:false};S.tickets.push(tk);save();render();setTimeout(()=>showPass(tk.id),150)}},
     lay:()=>{ui.lay=!ui.lay;render()},tiles:()=>{ui.tiles=v;ui.lay=false;render()},locate:()=>locate(true),gohome:()=>LM&&LM.flyTo([S.home.lat,S.home.lng],17),
     showmap:()=>{ui.mapf='all';ui.mc=null;if(q.pl&&PLc(q.pl)){ui.selp=q.pl;ui.sel=null}else if(q.lat!=null){ui.selp=null;ui.sel=q.id}else{toast('Cette quête n’a pas de point GPS');return}go('map')},
     dto:()=>{ui.draft.to=v;render()},dcat:()=>{ui.draft.cat=v;render()},ddiff:()=>{ui.draft.diff=+v;ui.draft.pts=REW[+v][0];render()},dguide:()=>{ui.guide=!ui.guide;render()},dpts:()=>{ui.draft.pts=Math.min(5000,Math.max(10,(+ui.draft.pts||0)+ +v));render()},
@@ -1045,7 +1047,7 @@ function applyRemote(n){n.me=ROLE;setTimeout(()=>{if(NFIRST){NFIRST=false;nsave(
   const was=new Set(old.quests.filter(q=>q.status==='terminee').map(q=>q.id)),fresh=new Set(old.quests.map(q=>q.id));
   const ow=new Map(old.quests.map(q=>[q.id,q.status])),won=S.quests.find(q=>q.status==='terminee'&&ow.get(q.id)==='a_valider'&&forMe(q)&&q.validBy!==S.me);
   if(won){document.querySelector('.reveal')?.remove();const op=old.players[S.me];ui.anim={lvl:op.lvl,xp:op.xp,pts:op.pts,coins:op.coins};const ids=new Set(old.tickets.map(t=>t.id)),tk=S.tickets.find(t=>!ids.has(t.id)&&t.owner===S.me);ui.newPass=tk?tk.id:null;hist=[];route='win:'+won.id;render(true);toast((S.me==='m'?'Lilian':'Mélodie')+' a signé : quête validée !');return}
-  const oth=S.me==='m'?'Lilian':'Mélodie',had=new Set((old.shop||[]).map(x=>x.id));(S.shop||[]).forEach(x=>{if(!had.has(x.id)&&x.w===S.me&&x.by&&x.by!==S.me)notify(oth+' a ajouté « '+x.t+' » à ta boutique 🛍️','🛍️','prog')});S.quests.forEach(q=>{if(q.status==='a_valider'&&ow.get(q.id)!=='a_valider'&&valBy(q)===S.me)notify(oth+' a fini « '+q.title+' » : à toi de signer !','✍️','detail:'+q.id);else if(q.status==='terminee'&&!was.has(q.id)&&q.to!==S.me)notify(oth+' a terminé « '+q.title+' » !','🏆','detail:'+q.id);else if(!fresh.has(q.id)&&forMe(q))notify((q.to==='both'?'Quête partagée par ':'Nouvelle quête de ')+oth+' : « '+q.title+' »','⚔️','detail:'+q.id)});
+  const oth=S.me==='m'?'Lilian':'Mélodie',had=new Set((old.shop||[]).map(x=>x.id)),ou=new Set((old.tickets||[]).filter(x=>x.used).map(x=>x.id));(S.tickets||[]).forEach(x=>{if(x.used&&!ou.has(x.id)&&x.owner!==S.me)notify(oth+' utilise son pass « '+x.t+' » : à toi de l’offrir !','🎟️','rewards')});(S.shop||[]).forEach(x=>{if(!had.has(x.id)&&x.w===S.me&&x.by&&x.by!==S.me)notify(oth+' a ajouté « '+x.t+' » à ta boutique 🛍️','🛍️','prog')});S.quests.forEach(q=>{if(q.status==='a_valider'&&ow.get(q.id)!=='a_valider'&&valBy(q)===S.me)notify(oth+' a fini « '+q.title+' » : à toi de signer !','✍️','detail:'+q.id);else if(q.status==='terminee'&&!was.has(q.id)&&q.to!==S.me)notify(oth+' a terminé « '+q.title+' » !','🏆','detail:'+q.id);else if(!fresh.has(q.id)&&forMe(q))notify((q.to==='both'?'Quête partagée par ':'Nouvelle quête de ')+oth+' : « '+q.title+' »','⚔️','detail:'+q.id)});
   if(document.querySelector('.reveal')||['create','win','setup'].includes(route.split(':')[0])||document.activeElement?.matches('input,textarea'))return;render()}
 if(FIREBASE&&PRODV){const ld=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
   ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')).then(()=>{firebase.initializeApp(FIREBASE);
